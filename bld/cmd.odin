@@ -160,8 +160,8 @@ cmd_run :: proc(cmd: ^Cmd, opt: Cmd_Run_Opt = {}) -> bool {
     desc := os.Process_Desc{
         command = command,
         stdin   = stdin_file,
-        stdout  = stdout_file,
-        stderr  = stderr_file,
+        stdout  = stdout_file if stdout_file != nil else os.stdout,
+        stderr  = stderr_file if stderr_file != nil else os.stderr,
     }
 
     if opt.async != nil {

@@ -169,8 +169,8 @@ chain_end :: proc(chain: ^Chain, opt: Chain_End_Opt = {}) -> bool {
     desc := os.Process_Desc{
         command = command,
         stdin   = chain.pipe_read,
-        stdout  = stdout_file,
-        stderr  = chain.err2out ? stdout_file : stderr_file,
+        stdout  = stdout_file if stdout_file != nil else os.stdout,
+        stderr  = chain.err2out ? (stdout_file if stdout_file != nil else os.stdout) : (stderr_file if stderr_file != nil else os.stderr),
     }
 
     if echo_actions do log_info("PIPE: %s", cmd_render(chain.pending))

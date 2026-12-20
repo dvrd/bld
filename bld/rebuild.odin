@@ -173,7 +173,12 @@ go_rebuild_urself :: proc(source_path: string, extra_sources: ..string) {
         exec_command[i] = arg
     }
 
-    process, start_err := os.process_start(os.Process_Desc{command = exec_command})
+    process, start_err := os.process_start(os.Process_Desc{
+        command = exec_command,
+        stdin   = os.stdin,
+        stdout  = os.stdout,
+        stderr  = os.stderr,
+    })
     if start_err != nil {
         log_error("Could not re-execute '%s': %v", binary_path, start_err)
         // Try to restore the old binary so the user isn't left without one.
