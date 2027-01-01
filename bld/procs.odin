@@ -41,7 +41,7 @@ procs_destroy :: proc(procs: ^Procs) {
 procs_wait :: proc(procs: Procs) -> bool {
     all_ok := true
     for tp in procs.items {
-        state, err := os.process_wait(tp.process)
+        state, err := _process_wait(tp.process)
         // Close redirect files now that the process is done.
         if tp.stdin_file  != nil do os.close(tp.stdin_file)
         if tp.stdout_file != nil do os.close(tp.stdout_file)

@@ -173,7 +173,7 @@ go_rebuild_urself :: proc(source_path: string, extra_sources: ..string) {
         exec_command[i] = arg
     }
 
-    process, start_err := os.process_start(os.Process_Desc{
+    process, start_err := _process_start(os.Process_Desc{
         command = exec_command,
         stdin   = os.stdin,
         stdout  = os.stdout,
@@ -188,7 +188,7 @@ go_rebuild_urself :: proc(source_path: string, extra_sources: ..string) {
         runtime.exit(1)
     }
 
-    state, wait_err := os.process_wait(process)
+    state, wait_err := _process_wait(process)
     if wait_err != nil {
         log_error("Could not wait for re-executed process: %v", wait_err)
         runtime.exit(1)

@@ -368,6 +368,25 @@ main :: proc() {
         check_result(&pc, "cmd_run_capture content correct", strings.contains(captured, "captured output"))
     }
 
+    // Setuid programs: `ps` runs as root, so its status must be read by pid.
+    when ODIN_OS == .Darwin {
+        cmd := bld.cmd_create(context.temp_allocator)
+        bld.cmd_append(&cmd, "/bin/ps", "-p", "1")
+        check_result(&pc, "cmd_run(setuid) succeeds", bld.cmd_run(&cmd))
+
+        bld.cmd_append(&cmd, "/bin/ps", "--not-an-option")
+        check_result(&pc, "cmd_run(setuid) reports failure", !bld.cmd_run(&cmd))
+
+        bld.cmd_append(&cmd, "/bin/ps", "-p", "1")
+        output, ok := bld.cmd_run_capture(&cmd, context.temp_allocator)
+        check_result(&pc, "cmd_run_capture(setuid) succeeds", ok && strings.contains(string(output), "launchd"))
+
+        procs := bld.procs_create(context.temp_allocator)
+        bld.cmd_append(&cmd, "/bin/ps", "-p", "1")
+        check_result(&pc, "async setuid starts", bld.cmd_run(&cmd, {async = &procs}))
+        check_result(&pc, "async setuid succeeds", bld.procs_flush(&procs))
+    }
+
     // =========================================================
     // 21. Parallel procs
     // =========================================================

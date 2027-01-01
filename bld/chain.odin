@@ -69,7 +69,7 @@ chain_cmd :: proc(chain: ^Chain, cmd: ^Cmd, opt: Chain_Cmd_Opt = {}) -> bool {
             if chain.pipe_read != nil do os.close(chain.pipe_read)
             chain.pipe_read = nil
             // Wait on already-started intermediate processes to avoid orphans.
-            for p in chain.processes { _, _ = os.process_wait(p) }
+            for p in chain.processes { _, _ = _process_wait(p) }
             clear(&chain.processes)
             chain.has_pending = false
             return false
@@ -86,7 +86,7 @@ chain_cmd :: proc(chain: ^Chain, cmd: ^Cmd, opt: Chain_Cmd_Opt = {}) -> bool {
 
         if echo_actions do log_info("PIPE: %s", cmd_render(chain.pending))
 
-        process, err := os.process_start(desc)
+        process, err := _process_start(desc)
 
         // Close write end and old read end.
         os.close(w)
@@ -96,7 +96,7 @@ chain_cmd :: proc(chain: ^Chain, cmd: ^Cmd, opt: Chain_Cmd_Opt = {}) -> bool {
             log_error("Could not start process: %v", err)
             os.close(r)
             // Wait on already-started intermediate processes to avoid orphans.
-            for p in chain.processes { _, _ = os.process_wait(p) }
+            for p in chain.processes { _, _ = _process_wait(p) }
             clear(&chain.processes)
             chain.has_pending = false
             return false
@@ -143,7 +143,7 @@ chain_end :: proc(chain: ^Chain, opt: Chain_End_Opt = {}) -> bool {
             // Clean up pipe and intermediate processes to avoid leaks/orphans.
             if chain.pipe_read != nil do os.close(chain.pipe_read)
             chain.pipe_read = nil
-            for p in chain.processes { _, _ = os.process_wait(p) }
+            for p in chain.processes { _, _ = _process_wait(p) }
             clear(&chain.processes)
             return false
         }
@@ -158,7 +158,7 @@ chain_end :: proc(chain: ^Chain, opt: Chain_End_Opt = {}) -> bool {
             // Clean up pipe and intermediate processes to avoid leaks/orphans.
             if chain.pipe_read != nil do os.close(chain.pipe_read)
             chain.pipe_read = nil
-            for p in chain.processes { _, _ = os.process_wait(p) }
+            for p in chain.processes { _, _ = _process_wait(p) }
             clear(&chain.processes)
             return false
         }
@@ -175,7 +175,7 @@ chain_end :: proc(chain: ^Chain, opt: Chain_End_Opt = {}) -> bool {
 
     if echo_actions do log_info("PIPE: %s", cmd_render(chain.pending))
 
-    process, start_err := os.process_start(desc)
+    process, start_err := _process_start(desc)
     if chain.pipe_read != nil do os.close(chain.pipe_read)
     chain.pipe_read = nil
     chain.has_pending = false
@@ -184,7 +184,7 @@ chain_end :: proc(chain: ^Chain, opt: Chain_End_Opt = {}) -> bool {
         log_error("Could not start process: %v", start_err)
         // Wait on intermediate processes to avoid orphans.
         for p in chain.processes {
-            _, _ = os.process_wait(p)
+            _, _ = _process_wait(p)
         }
         clear(&chain.processes)
         return false
@@ -202,18 +202,18 @@ chain_end :: proc(chain: ^Chain, opt: Chain_End_Opt = {}) -> bool {
         stderr_file = nil
         // Still need to wait on intermediate processes.
         for p in chain.processes {
-            _, _ = os.process_wait(p)
+            _, _ = _process_wait(p)
         }
         clear(&chain.processes)
         return true
     }
 
-    state, wait_err := os.process_wait(process)
+    state, wait_err := _process_wait(process)
 
     // Wait on all intermediate pipeline processes.
     all_ok := true
     for p in chain.processes {
-        p_state, p_err := os.process_wait(p)
+        p_state, p_err := _process_wait(p)
         if p_err != nil {
             log_error("Could not wait for pipeline process: %v", p_err)
             all_ok = false

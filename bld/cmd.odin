@@ -178,7 +178,7 @@ cmd_run :: proc(cmd: ^Cmd, opt: Cmd_Run_Opt = {}) -> bool {
             }
         }
 
-        process, err := os.process_start(desc)
+        process, err := _process_start(desc)
         if err != nil {
             log_error("Could not start process '%s': %v", cmd.items[0], err)
             _close_redirect_files(stdin_file, stdout_file, stderr_file)
@@ -196,7 +196,7 @@ cmd_run :: proc(cmd: ^Cmd, opt: Cmd_Run_Opt = {}) -> bool {
     }
 
     // Synchronous mode: start and wait.
-    process, start_err := os.process_start(desc)
+    process, start_err := _process_start(desc)
     if start_err != nil {
         log_error("Could not start process '%s': %v", cmd.items[0], start_err)
         _close_redirect_files(stdin_file, stdout_file, stderr_file)
@@ -204,7 +204,7 @@ cmd_run :: proc(cmd: ^Cmd, opt: Cmd_Run_Opt = {}) -> bool {
         return false
     }
 
-    state, wait_err := os.process_wait(process)
+    state, wait_err := _process_wait(process)
     _close_redirect_files(stdin_file, stdout_file, stderr_file)
 
     if wait_err != nil {
@@ -247,12 +247,7 @@ cmd_run_capture :: proc(
         command[i] = arg
     }
 
-    desc := os.Process_Desc{
-        command = command,
-    }
-
-    state, stdout, stderr, err := os.process_exec(desc, allocator)
-    defer delete(stderr, allocator)
+    state, stdout, err := _process_capture(command, allocator)
 
     if err != nil {
         log_error("Could not execute '%s': %v", cmd.items[0], err)
